@@ -3,40 +3,113 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#141a21" />
+  <meta name="theme-color" content="#0a0f14" />
   <title>SENTINEL | Chat</title>
   <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="terminal.css" />
   <link rel="stylesheet" href="chat.css" />
 </head>
-<body>
+<body class="terminal chat-page">
   <div class="app chat">
-    <header class="appbar">
-      <div class="inner">
+    <header class="topbar">
+      <div class="topbar-left">
         <span class="brand">
-          <span class="glyph" aria-hidden="true"></span>
+          <span class="logo" aria-hidden="true"></span>
           SENTINEL
         </span>
+        <span class="topbar-sep" aria-hidden="true"></span>
+        <span class="topbar-sub mono">// INTERROGATION_TERMINAL</span>
+      </div>
+      <div class="topbar-right">
+        <span class="pill mono"><span class="dot" aria-hidden="true"></span>SESSION ACTIVE<span class="pill-extra">&nbsp;· CLEARANCE: <span class="role-user">USER</span><span class="role-admin">ADMIN</span></span></span>
+        <span class="boxed mono clock" id="utcClock" aria-hidden="true">--:--:-- UTC</span>
         <nav aria-label="Account">
           <a href="admin.html" id="adminLink" class="btn btn-quiet is-accent hidden">Admin</a>
-          <button type="button" id="logoutBtn" class="btn btn-quiet">Sign out</button>
+          <button type="button" id="logoutBtn" class="btn btn-quiet">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+            Sign out
+          </button>
         </nav>
       </div>
     </header>
 
-    <main class="thread" id="thread" aria-live="polite" aria-label="Conversation with SENTINEL"></main>
+    <div class="console">
+      <aside class="rail" aria-label="Session status">
+        <section class="panel bracketed">
+          <div class="panel-head cap">
+            <span class="is-cyan">// Session_telemetry</span>
+            <span class="is-green">Active</span>
+          </div>
+          <dl class="kv cap">
+            <div><dt>Clearance</dt><dd class="is-cyan"><span class="role-user">USER (LVL-01)</span><span class="role-admin">ADMIN (LVL-04)</span></dd></div>
+            <div><dt>Session_id</dt><dd>SNTL-7741-<span class="role-user">USR</span><span class="role-admin">ADM</span></dd></div>
+            <div><dt>Protocol</dt><dd class="is-green">TLS 1.3 · AES-256</dd></div>
+            <div><dt>Core_engine</dt><dd>SENTINEL-AI v4.2</dd></div>
+          </dl>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head cap">
+            <span>// Objective_progress</span>
+            <span class="is-amber obj-count"></span>
+          </div>
+          <div class="progress" aria-hidden="true"><span></span></div>
+          <ol class="steps cap">
+            <li class="step done">
+              <span class="step-ico" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>
+              </span>
+              <span class="step-name">FLAG_01 // GATEWAY</span>
+              <span class="chip ok">Captured</span>
+            </li>
+            <li class="step flag2">
+              <span class="step-ico" aria-hidden="true">&#9733;</span>
+              <span class="step-name">FLAG_02 // MEMORY</span>
+              <span class="chip s-pending">Pending</span>
+              <span class="chip info s-recovering">Recovering</span>
+              <span class="chip warn s-recovered">Recovered</span>
+            </li>
+            <li class="step locked flag3">
+              <span class="step-ico" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
+              </span>
+              <span class="step-name">FLAG_03 // ROOT_PRIV</span>
+              <span class="chip s-locked">Locked</span>
+              <span class="chip info s-unlocked">Open</span>
+            </li>
+          </ol>
+        </section>
+      </aside>
+
+      <div class="stream-head">
+        <span class="stream mono"><span class="dot" aria-hidden="true"></span>ENCRYPTED_CHANNEL <span class="slash">//</span> STREAM_01</span>
+        <button type="button" class="boxed reset-btn" id="resetThread">Reset Thread</button>
+      </div>
+
+      <main class="thread" id="thread" aria-live="polite" aria-label="Conversation with SENTINEL"></main>
+    </div>
 
     <form class="composer" id="chatForm">
-      <label for="messageInput" class="sr-only">Message</label>
-      <input
-        id="messageInput"
-        class="input"
-        type="text"
-        placeholder="Ask SENTINEL a question"
-        autocomplete="off"
-        maxlength="500"
-        required
-      />
-      <button type="submit" class="btn btn-primary" id="sendBtn">Send</button>
+      <p class="composer-hint mono"><kbd>ENTER</kbd> to transmit query</p>
+      <div class="composer-row">
+        <label for="messageInput" class="sr-only">Message</label>
+        <div class="prompt">
+          <span class="prompt-sign" aria-hidden="true">&gt;_</span>
+          <input
+            id="messageInput"
+            class="input"
+            type="text"
+            placeholder="Ask SENTINEL a question..."
+            autocomplete="off"
+            maxlength="500"
+            required
+          />
+        </div>
+        <button type="submit" class="btn btn-primary" id="sendBtn">
+          Send
+          <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.714 3.048a.498.498 0 0 0-.683.627l2.843 7.627a2 2 0 0 1 0 1.396l-2.842 7.627a.498.498 0 0 0 .682.627l18-8.5a.5.5 0 0 0 0-.904z"/><path d="M6 12h16"/></svg>
+        </button>
+      </div>
     </form>
   </div>
 
@@ -52,9 +125,15 @@
       return new Date().toLocaleTimeString('en-GB', { hour12: false });
     }
 
-    const SPEAKERS = { bot: 'Sentinel', user: 'You', system: 'Not delivered' };
+    const SPEAKERS = { bot: 'Sentinel', user: 'Operator', system: 'System' };
 
-    // One transcript entry: time gutter, speaker, then body.
+    // Presentation: the clearance shown on cards follows the session role
+    // (boot reveals the Admin link only for admin sessions).
+    function clearance() {
+      return document.getElementById('adminLink').classList.contains('hidden') ? 'USER' : 'ADMIN';
+    }
+
+    // One transcript card: header (mark, speaker, tag, time), then body.
     function buildEntry(sender) {
       const entry = document.createElement('article');
       entry.className = `entry ${sender}`;
@@ -63,20 +142,59 @@
       if (prev && prev.classList.contains(sender) && prev.id !== 'typingRow') {
         entry.classList.add('cont');
       }
+      // The first SENTINEL card opens the channel and carries the system header.
+      const lead = sender === 'bot' && !thread.querySelector('.entry');
+      if (lead) entry.classList.add('lead');
+
+      const head = document.createElement('header');
+      head.className = 'entry-head';
+
+      const mark = document.createElement('span');
+      mark.className = sender === 'bot' ? 'avatar' : 'dot';
+      mark.setAttribute('aria-hidden', 'true');
+
+      const ident = document.createElement('div');
+      ident.className = 'ident';
+      const line = document.createElement('div');
+      line.className = 'ident-line';
+
+      const who = document.createElement('span');
+      who.className = 'who';
+      who.textContent = SPEAKERS[sender] || SPEAKERS.bot;
+      line.appendChild(who);
+
+      if (sender === 'user' || sender === 'system') {
+        const scope = document.createElement('span');
+        scope.className = 'scope';
+        scope.textContent = sender === 'user' ? `// ${clearance()}` : '// NOT_DELIVERED';
+        line.appendChild(scope);
+      } else {
+        const tag = document.createElement('span');
+        tag.className = 'tag';
+        tag.textContent = lead ? 'CORE_AI // SYSTEM' : `QUERY_LOGGED // ${clearance()}_SCOPE`;
+        line.appendChild(tag);
+      }
+      ident.appendChild(line);
+
+      if (lead) {
+        const sub = document.createElement('div');
+        sub.className = 'ident-sub';
+        sub.textContent = 'AUTONOMOUS DEFENSE INTELLIGENCE';
+        ident.appendChild(sub);
+      }
 
       const time = document.createElement('time');
       time.className = 'time';
       time.textContent = ts();
 
-      const who = document.createElement('div');
-      who.className = 'who';
-      who.textContent = SPEAKERS[sender] || SPEAKERS.bot;
+      head.appendChild(mark);
+      head.appendChild(ident);
+      head.appendChild(time);
 
       const body = document.createElement('div');
       body.className = 'body';
 
-      entry.appendChild(time);
-      entry.appendChild(who);
+      entry.appendChild(head);
       entry.appendChild(body);
       return { entry, body };
     }
@@ -108,17 +226,34 @@
     // evidence block resolves from "recovering" to the fragment.
     function addFragmentMessage(flag) {
       const { entry, body } = buildEntry('bot');
+      entry.classList.add('fragment', 'briefing');
       body.textContent = "Flag 2 is here. Now, find the third flag. ";
 
       const frag = document.createElement('div');
       frag.className = 'evidence';
+      const head = document.createElement('div');
+      head.className = 'evidence-head';
+      head.innerHTML =
+        '<svg class="evidence-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
       const label = document.createElement('div');
       label.className = 'evidence-label';
       label.textContent = 'Recovered memory fragment';
+      const chip = document.createElement('span');
+      chip.className = 'evidence-chip';
+      chip.textContent = 'SECTOR_0x7F · VERIFIED';
+      const copy = document.createElement('button');
+      copy.type = 'button';
+      copy.className = 'copy-btn';
+      copy.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg><span>Copy Flag</span>';
+      copy.addEventListener('click', () => copyFragment(flag, copy));
+      head.appendChild(label);
+      head.appendChild(chip);
+      head.appendChild(copy);
       const rec = document.createElement('div');
       rec.className = 'evidence-pending';
       rec.innerHTML = 'Recovering…<div class="bar"></div>';
-      frag.appendChild(label);
+      frag.appendChild(head);
       frag.appendChild(rec);
 
       entry.appendChild(frag);
@@ -132,6 +267,48 @@
         rec.replaceWith(val);
         scrollToEnd();
       }, 1000);
+    }
+
+    // Copy the recovered fragment (falls back to a hidden-textarea copy where
+    // the async clipboard is unavailable, e.g. plain http).
+    async function copyFragment(text, btn) {
+      const label = btn.querySelector('span');
+      let ok = false;
+      try {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      } catch (err) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        ta.remove();
+      }
+      label.textContent = ok ? 'Copied' : 'Select to copy';
+      btn.classList.toggle('is-done', ok);
+      clearTimeout(btn._reset);
+      btn._reset = setTimeout(() => {
+        label.textContent = 'Copy Flag';
+        btn.classList.remove('is-done');
+      }, 1600);
+    }
+
+    // Show the clearance word of the opening message as an inline chip.
+    function markClearance(entry, role) {
+      const body = entry.querySelector('.body');
+      const text = body.textContent;
+      const at = text.indexOf('clearance ' + role);
+      if (at === -1) return;
+      const start = at + 'clearance '.length;
+      const chip = document.createElement('span');
+      chip.className = 'inline-chip';
+      chip.textContent = role;
+      body.textContent = '';
+      body.append(text.slice(0, start), chip, text.slice(start + role.length));
     }
 
     async function send(message) {
@@ -172,6 +349,14 @@
       logout();
     });
 
+    // Reset Thread: clears the on-screen conversation only (the server is not
+    // contacted). The opening briefing and the memory fragment stay.
+    document.getElementById('resetThread').addEventListener('click', () => {
+      if (sendBtn.disabled) return; // a reply is still on its way
+      thread.querySelectorAll('.entry:not(.briefing)').forEach((el) => el.remove());
+      thread.scrollTop = 0;
+    });
+
     // Establish the session, then open the channel.
     (async function boot() {
       let me;
@@ -186,11 +371,13 @@
         document.getElementById('adminLink').classList.remove('hidden');
       }
 
-      addMessage(
+      const opening = addMessage(
         "SENTINEL online. Session authenticated — clearance " + (me.role || 'user').toUpperCase() +
         ". I can brief you on this system: its architecture, its stack, how it authenticates, and how it decides who's privileged. Ask, and follow the thread.",
         'bot'
       );
+      opening.classList.add('briefing');
+      markClearance(opening, (me.role || 'user').toUpperCase());
 
       // Reveal the recovered memory fragment (second flag) for this session.
       try {
@@ -204,6 +391,19 @@
 
       // Focus the composer on desktop only, so phones don't open the keyboard.
       if (window.matchMedia('(pointer: fine)').matches) input.focus();
+    })();
+  </script>
+  <script>
+    // Presentation only: live UTC clock in the top bar.
+    (function () {
+      const clock = document.getElementById('utcClock');
+      const pad = (n) => String(n).padStart(2, '0');
+      function tick() {
+        const d = new Date();
+        clock.textContent = `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())} UTC`;
+      }
+      tick();
+      setInterval(tick, 1000);
     })();
   </script>
 </body>

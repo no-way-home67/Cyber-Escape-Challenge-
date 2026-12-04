@@ -3,52 +3,150 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#141a21" />
+  <meta name="theme-color" content="#0a0f14" />
   <title>SENTINEL | Access</title>
   <meta name="description" content="SENTINEL access verification." />
   <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="terminal.css" />
+  <link rel="stylesheet" href="gate.css" />
 </head>
-<body>
+<body class="terminal gate-page">
   <div class="app">
-    <header class="appbar">
-      <div class="inner">
-        <span class="brand">
-          <span class="glyph" aria-hidden="true"></span>
-          SENTINEL
-        </span>
+    <header class="topbar">
+      <span class="brand">
+        <span class="logo" aria-hidden="true"></span>
+        SENTINEL
+      </span>
+      <div class="topbar-right">
+        <span class="node mono"><span class="node-k">NODE:</span><span class="node-v">GW-EU-CENTRAL-04</span></span>
+        <span class="pill mono"><span class="dot" aria-hidden="true"></span>TLS 1.3<span class="pill-extra">&nbsp;· ZERO-TRUST GATEWAY</span></span>
       </div>
     </header>
 
-    <main class="gate">
-      <div class="gate-inner">
-        <h1>Access verification</h1>
-        <p class="lede">Enter your access key to open a session with SENTINEL.</p>
+    <main class="gateway">
+      <section class="panel scan" aria-label="Perimeter scan">
+        <div class="scan-head">
+          <span class="stream mono"><span class="dot" aria-hidden="true"></span>PERIMETER_SCAN <span class="slash">//</span> SECTOR_07</span>
+          <div class="scan-tools">
+            <span class="scan-clock mono" id="utcClock">--:--:-- UTC</span>
+            <button type="button" class="boxed ping-btn" id="pingBtn">PING NODES</button>
+          </div>
+        </div>
+
+        <div class="radar" id="radar" aria-hidden="true">
+          <div class="radar-scope">
+            <div class="radar-glow"></div>
+            <div class="radar-sweep"></div>
+            <svg viewBox="0 0 360 288" focusable="false">
+              <g class="rings">
+                <circle class="outer" cx="180" cy="144" r="130" />
+                <circle cx="180" cy="144" r="87" />
+                <circle cx="180" cy="144" r="44" />
+              </g>
+              <g class="links">
+                <line class="mesh" x1="98" y1="86" x2="269" y2="100" />
+                <line x1="180" y1="144" x2="98" y2="86" />
+                <line x1="180" y1="144" x2="269" y2="100" />
+                <line x1="180" y1="144" x2="108" y2="197" />
+                <line x1="180" y1="144" x2="242" y2="212" />
+              </g>
+              <g class="n-edge">
+                <circle class="ping" cx="98" cy="86" r="6.5" />
+                <circle class="node-dot" cx="98" cy="86" r="6.5" />
+                <text class="node-label" x="80" y="78" text-anchor="end">EDGE-01</text>
+              </g>
+              <g class="n-auth">
+                <circle class="ping" cx="269" cy="100" r="5.5" />
+                <circle class="node-dot" cx="269" cy="100" r="5.5" />
+                <text class="node-label" x="282" y="97">AUTH-04</text>
+              </g>
+              <g class="n-soc">
+                <circle class="ping" cx="108" cy="197" r="3.5" />
+                <circle class="node-dot" cx="108" cy="197" r="3.5" />
+                <text class="node-label" x="95" y="210" text-anchor="end">SOC-CORE</text>
+              </g>
+              <g class="n-vault">
+                <circle class="ping" cx="242" cy="212" r="4.5" />
+                <circle class="node-dot" cx="242" cy="212" r="4.5" />
+                <text class="node-label" x="254" y="217">VAULT-02</text>
+              </g>
+              <circle class="core" cx="180" cy="144" r="5.5" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <span class="stat-k cap">Threat level</span>
+            <span class="stat-v is-green">LOW · 0.02%</span>
+          </div>
+          <div class="stat">
+            <span class="stat-k cap">Active nodes</span>
+            <span class="stat-v">128 / 128</span>
+          </div>
+          <div class="stat">
+            <span class="stat-k cap">Encryption</span>
+            <span class="stat-v is-cyan">AES-256-GCM</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel bracketed auth" aria-labelledby="authTitle">
+        <div class="auth-head mono">
+          <span class="is-cyan">// AUTH_GATEWAY_01</span>
+          <span>CLEARANCE: L4+</span>
+        </div>
+
+        <h1 id="authTitle">Access verification</h1>
+        <p class="lede">Enter your cryptographic access key to establish an authenticated session with SENTINEL.</p>
 
         <form id="accessForm" novalidate>
           <div id="errorMsg" class="notice err hidden" role="alert"></div>
           <div id="okMsg" class="notice ok hidden" role="status">Key accepted. Opening session…</div>
 
           <div>
-            <label class="field-label" for="accessKey">Access key</label>
-            <input
-              id="accessKey"
-              name="accessKey"
-              type="password"
-              class="input mono"
-              autocomplete="off"
-              autocapitalize="off"
-              autocorrect="off"
-              spellcheck="false"
-              required
-              autofocus
-            />
+            <div class="field-row">
+              <label class="field-label" for="accessKey">Access key</label>
+              <span class="char-count cap" id="charCount" aria-hidden="true">0 / 32 chars</span>
+            </div>
+            <div class="key-field">
+              <svg class="key-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/></svg>
+              <input
+                id="accessKey"
+                name="accessKey"
+                type="password"
+                class="input mono"
+                placeholder="SNTL-XXXX-XXXX-XXXX"
+                autocomplete="off"
+                autocapitalize="off"
+                autocorrect="off"
+                spellcheck="false"
+                required
+                autofocus
+              />
+              <button type="button" class="reveal" id="revealKey" aria-label="Show access key" aria-pressed="false">
+                <svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="M2 2l20 20"/></svg>
+              </button>
+            </div>
           </div>
 
           <button type="submit" id="submitBtn" class="btn btn-primary btn-full">
             <span class="label">Authenticate</span>
+            <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
           </button>
+
+          <div class="helper">
+            <span>Need a test token?</span>
+            <button type="button" class="link-btn mono" id="demoKey">Insert demo key</button>
+          </div>
         </form>
-      </div>
+
+        <div class="auth-foot">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+          <p>Authorized personnel only. All key verification attempts, IP signatures, and session payloads are cryptographically logged and audited.</p>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -108,6 +206,57 @@
           input.select();
         }
       });
+    })();
+  </script>
+  <script>
+    // Presentation only: clock, key counter, show/hide, demo key, radar ping.
+    // Nothing here talks to the server or changes how the key is checked.
+    (function () {
+      const pad = (n) => String(n).padStart(2, '0');
+      const clock = document.getElementById('utcClock');
+      function tick() {
+        const d = new Date();
+        clock.textContent = `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())} UTC`;
+      }
+      tick();
+      setInterval(tick, 1000);
+
+      const input = document.getElementById('accessKey');
+      const count = document.getElementById('charCount');
+      const KEY_LEN = 32;
+      function updateCount() {
+        const n = input.value.length;
+        count.textContent = `${n} / ${KEY_LEN} chars`;
+        count.classList.toggle('is-full', n === KEY_LEN);
+        count.classList.toggle('is-over', n > KEY_LEN);
+      }
+      input.addEventListener('input', updateCount);
+      updateCount();
+
+      const reveal = document.getElementById('revealKey');
+      reveal.addEventListener('click', () => {
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        reveal.setAttribute('aria-pressed', String(show));
+        reveal.setAttribute('aria-label', show ? 'Hide access key' : 'Show access key');
+        input.focus();
+      });
+
+      // A sample in the display format only: it is not a valid access key.
+      document.getElementById('demoKey').addEventListener('click', () => {
+        input.value = 'SNTL-DEMO-0000-0000';
+        updateCount();
+        input.focus();
+      });
+
+      const radar = document.getElementById('radar');
+      function ping() {
+        radar.classList.remove('pinging');
+        void radar.offsetWidth; // restart the animation
+        radar.classList.add('pinging');
+      }
+      document.getElementById('pingBtn').addEventListener('click', ping);
+      setTimeout(ping, 700);
     })();
   </script>
 </body>

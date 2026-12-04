@@ -1,0 +1,375 @@
+/* ==========================================================================
+   SENTINEL — terminal skin (shared by index.html and chat.html)
+   Loaded after theme.css. Near-black grid backdrop, cyan system accent,
+   green for secure state, amber for evidence / pending. Presentation only.
+   admin.html does not load this file and keeps the original theme.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/space-grotesk-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/space-grotesk-latin-700-normal.woff2") format("woff2");
+}
+
+:root {
+  --font-display: "Space Grotesk", var(--font-sans);
+
+  --bg: #0a0f14;
+  --bar: rgba(9, 13, 18, 0.88);
+  --panel: #0e161d;
+  --panel-2: #0a1016;
+  --line: #1b2731;
+  --line-2: #263541;
+
+  --text: #e6edf3;
+  --text-2: #9aa7b3;
+  --text-3: #5f6d79;
+
+  --cyan: #22c7e8;
+  --cyan-soft: rgba(34, 199, 232, 0.1);
+  --cyan-line: rgba(34, 199, 232, 0.4);
+  --green: #34d399;
+  --green-soft: rgba(52, 211, 153, 0.08);
+  --green-line: rgba(52, 211, 153, 0.38);
+  --amber: #f2a93b;
+  --amber-text: #f6c46b;
+  --amber-soft: rgba(242, 169, 59, 0.08);
+  --amber-line: rgba(242, 169, 59, 0.45);
+  --red: #f87171;
+  --red-soft: rgba(248, 113, 113, 0.07);
+  --red-line: rgba(248, 113, 113, 0.4);
+
+  --accent: var(--cyan);
+  --accent-ring: rgba(34, 199, 232, 0.16);
+
+  --r-panel: 14px;
+  --r-box: 8px;
+  --grid: 36px;
+}
+
+html,
+body {
+  background-color: var(--bg);
+}
+
+body.terminal {
+  background-image:
+    radial-gradient(900px 560px at 0% 0%, rgba(34, 199, 232, 0.07), transparent 62%),
+    radial-gradient(820px 520px at 0% 100%, rgba(45, 212, 191, 0.06), transparent 60%),
+    linear-gradient(rgba(148, 163, 184, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
+  background-size: auto, auto, var(--grid) var(--grid), var(--grid) var(--grid);
+  background-attachment: fixed;
+}
+
+::selection {
+  background: rgba(34, 199, 232, 0.28);
+}
+
+/* Small mono caps used for labels everywhere */
+.cap {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.is-cyan { color: var(--cyan); }
+.is-green { color: var(--green); }
+.is-amber { color: var(--amber); }
+
+/* -------------------------------------------------------------------------- */
+/* Top bar                                                                    */
+/* -------------------------------------------------------------------------- */
+.topbar {
+  flex: none;
+  position: relative;
+  z-index: 2;
+  height: 56px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--bar);
+  backdrop-filter: blur(8px);
+}
+.topbar-left,
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+/* Glowing diamond mark */
+.logo {
+  --s: 18px;
+  position: relative;
+  flex: none;
+  width: var(--s);
+  height: var(--s);
+  margin: 0 3px;
+  border: 1.5px solid #d6f4fb;
+  border-radius: 3px;
+  transform: rotate(45deg);
+  box-shadow:
+    0 0 0 1px rgba(34, 199, 232, 0.35),
+    0 0 14px rgba(34, 199, 232, 0.45),
+    inset 0 0 8px rgba(34, 199, 232, 0.35);
+}
+.logo::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--s) * 0.3);
+  border-radius: 1px;
+  background: #ffffff;
+}
+
+.topbar-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--line-2);
+}
+.topbar-sub {
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 14px;
+  border: 1px solid var(--green-line);
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 999px;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+  animation: dot-pulse 2.4s ease-in-out infinite;
+}
+@keyframes dot-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.boxed {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  background: var(--panel-2);
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+button.boxed {
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color var(--t-fast), color var(--t-fast), background-color var(--t-fast);
+}
+button.boxed:hover {
+  border-color: var(--cyan-line);
+  color: var(--text);
+}
+
+/* "● NAME // NAME" stream label */
+.stream {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-2);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.stream .dot {
+  width: 6px;
+  height: 6px;
+  color: var(--cyan);
+}
+.stream .slash { color: var(--text-3); }
+
+/* -------------------------------------------------------------------------- */
+/* Panels                                                                     */
+/* -------------------------------------------------------------------------- */
+.panel {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--panel);
+}
+
+/* Cyan corner brackets (top-left, bottom-right) */
+.bracketed::before,
+.bracketed::after {
+  content: "";
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+}
+.bracketed::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2px solid var(--cyan);
+  border-left: 2px solid var(--cyan);
+  border-top-left-radius: var(--r-panel);
+}
+.bracketed::after {
+  right: -1px;
+  bottom: -1px;
+  border-right: 2px solid var(--cyan);
+  border-bottom: 2px solid var(--cyan);
+  border-bottom-right-radius: var(--r-panel);
+}
+
+/* Chips */
+.chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.chip.ok { color: var(--green); border-color: var(--green-line); background: var(--green-soft); }
+.chip.warn { color: var(--amber); border-color: var(--amber-line); background: var(--amber-soft); }
+.chip.info { color: var(--cyan); border-color: var(--cyan-line); background: var(--cyan-soft); }
+.chip.err { color: var(--red); border-color: var(--red-line); background: var(--red-soft); }
+
+kbd {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
+  background: var(--panel-2);
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Inputs + buttons                                                           */
+/* -------------------------------------------------------------------------- */
+.input {
+  background: var(--panel-2);
+  border-color: var(--line-2);
+  color: var(--text);
+}
+.input::placeholder {
+  color: var(--text-3);
+}
+.input:hover {
+  border-color: #34485a;
+}
+.input:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px var(--accent-ring), 0 0 22px rgba(34, 199, 232, 0.14);
+}
+
+/* Primary: white key on the dark console */
+.btn {
+  border-radius: var(--r-box);
+}
+.btn-primary {
+  background: #f1f5f9;
+  color: var(--bg);
+  box-shadow: 0 8px 22px -10px rgba(241, 245, 249, 0.4);
+}
+.btn-primary:hover:not(:disabled) {
+  background: #ffffff;
+}
+.btn .arrow {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  transition: transform var(--t-fast);
+}
+.btn:hover:not(:disabled) .arrow {
+  transform: translateX(2px);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Inline notices                                                             */
+/* -------------------------------------------------------------------------- */
+.notice {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid;
+  border-radius: var(--r-box);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+.notice::before {
+  flex: none;
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.notice.err {
+  border-color: var(--red-line);
+  background: var(--red-soft);
+  color: var(--red);
+}
+.notice.err::before { content: "DENIED"; }
+.notice.ok {
+  border-color: var(--green-line);
+  background: var(--green-soft);
+  color: var(--green);
+}
+.notice.ok::before { content: "GRANTED"; }
