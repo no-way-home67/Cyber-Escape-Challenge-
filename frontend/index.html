@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#141a21" />
+  <title>SENTINEL | Access</title>
+  <meta name="description" content="SENTINEL access verification." />
+  <link rel="stylesheet" href="theme.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="appbar">
+      <div class="inner">
+        <span class="brand">
+          <span class="glyph" aria-hidden="true"></span>
+          SENTINEL
+        </span>
+      </div>
+    </header>
+
+    <main class="gate">
+      <div class="gate-inner">
+        <h1>Access verification</h1>
+        <p class="lede">Enter your access key to open a session with SENTINEL.</p>
+
+        <form id="accessForm" novalidate>
+          <div id="errorMsg" class="notice err hidden" role="alert"></div>
+          <div id="okMsg" class="notice ok hidden" role="status">Key accepted. Opening session…</div>
+
+          <div>
+            <label class="field-label" for="accessKey">Access key</label>
+            <input
+              id="accessKey"
+              name="accessKey"
+              type="password"
+              class="input mono"
+              autocomplete="off"
+              autocapitalize="off"
+              autocorrect="off"
+              spellcheck="false"
+              required
+              autofocus
+            />
+          </div>
+
+          <button type="submit" id="submitBtn" class="btn btn-primary btn-full">
+            <span class="label">Authenticate</span>
+          </button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script>
+    (function () {
+      const form = document.getElementById('accessForm');
+      const input = document.getElementById('accessKey');
+      const errorMsg = document.getElementById('errorMsg');
+      const okMsg = document.getElementById('okMsg');
+      const btn = document.getElementById('submitBtn');
+      const btnLabel = btn.querySelector('.label');
+
+      function showError(text) {
+        okMsg.classList.add('hidden');
+        errorMsg.textContent = text;
+        errorMsg.classList.remove('hidden');
+      }
+
+      function setLoading(on) {
+        btn.disabled = on;
+        btnLabel.textContent = on ? 'Verifying' : 'Authenticate';
+        const existing = btn.querySelector('.spinner');
+        if (on && !existing) {
+          const s = document.createElement('span');
+          s.className = 'spinner';
+          btn.appendChild(s);
+        } else if (!on && existing) {
+          existing.remove();
+        }
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errorMsg.classList.add('hidden');
+
+        const key = input.value;
+        if (!key) {
+          showError('Enter an access key to continue.');
+          input.focus();
+          return;
+        }
+
+        setLoading(true);
+        try {
+          await apiFetch('/api/access', {
+            method: 'POST',
+            body: JSON.stringify({ key })
+          });
+          okMsg.classList.remove('hidden');
+          btnLabel.textContent = 'Opening session';
+          window.location.href = 'chat.html';
+        } catch (err) {
+          setLoading(false);
+          showError(err.message === 'Invalid access key' ? 'That access key wasn’t recognized.' : (err.message || 'Access denied.'));
+          input.select();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

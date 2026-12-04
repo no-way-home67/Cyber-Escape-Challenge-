@@ -1,0 +1,36 @@
+# ==========================================================================
+# Render blueprint — Black-Chat backend (Express API + static fallback)
+# Deploy: push this repo to GitHub, then "New > Blueprint" on Render and point
+# it at the repository. Render reads this file.
+# ==========================================================================
+services:
+  - type: web
+    name: black-chat-api
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Session cookie: lax + secure works for same-origin and for the Vercel
+      # /api rewrite. If the Vercel frontend calls this service cross-origin
+      # instead, change COOKIE_SAMESITE to "none".
+      - key: COOKIE_SAMESITE
+        value: lax
+      - key: COOKIE_SECURE
+        value: "true"
+      # Set to your Vercel URL(s) when calling cross-origin. Leave unset when
+      # using the Vercel /api rewrite (requests are same-origin then).
+      - key: ALLOWED_ORIGINS
+        sync: false
+      # Access key — set in the dashboard, or leave unset to use the app default.
+      - key: ACCESS_KEY
+        sync: false
+      # JWT secret — Render generates a strong random value. The intended
+      # solution does not depend on its value.
+      - key: JWT_SECRET
+        generateValue: true

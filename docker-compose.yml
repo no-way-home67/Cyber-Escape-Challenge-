@@ -1,0 +1,35 @@
+services:
+  black-chat:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: black-chat-ctf:latest
+    container_name: black-chat-ctf
+    restart: unless-stopped
+
+    ports:
+      - "20023:20023"
+
+    # ---- Security hardening ----
+    user: "ctf"                 # already the default from the image, set again for clarity
+    read_only: false            # false because db.js writes backend/users.json at runtime.
+                                 # See README "Full read-only mode" if you want true.
+    cap_drop:
+      - ALL                     # no Linux capabilities at all
+    security_opt:
+      - no-new-privileges:true  # blocks privilege escalation via setuid binaries
+    pids_limit: 100              # fork-bomb / resource-exhaustion protection
+    mem_limit: 256m
+    mem_reservation: 128m
+    cpus: "0.5"
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+
+    # No bind mounts of the host filesystem into the container.
+    # No other services on this network, keeps the attack surface to just the app.
+    networks:
+      - ctf-net
+
+networks:
+  ctf-net:
+    driver: bridge

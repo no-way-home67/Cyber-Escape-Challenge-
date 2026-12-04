@@ -1,0 +1,25 @@
+# dependencies
+node_modules/
+**/node_modules/
+
+# runtime data (users.json is written at runtime, never commit it)
+backend/users.json
+
+# environment — NEVER commit real secrets
+.env
+.env.*
+!.env.example
+
+# logs
+*.log
+npm-debug.log*
+
+# deploy / build caches
+.vercel/
+.render/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

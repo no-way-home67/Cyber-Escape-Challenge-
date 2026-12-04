@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#141a21" />
+  <title>SENTINEL | Chat</title>
+  <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="chat.css" />
+</head>
+<body>
+  <div class="app chat">
+    <header class="appbar">
+      <div class="inner">
+        <span class="brand">
+          <span class="glyph" aria-hidden="true"></span>
+          SENTINEL
+        </span>
+        <nav aria-label="Account">
+          <a href="admin.html" id="adminLink" class="btn btn-quiet is-accent hidden">Admin</a>
+          <button type="button" id="logoutBtn" class="btn btn-quiet">Sign out</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="thread" id="thread" aria-live="polite" aria-label="Conversation with SENTINEL"></main>
+
+    <form class="composer" id="chatForm">
+      <label for="messageInput" class="sr-only">Message</label>
+      <input
+        id="messageInput"
+        class="input"
+        type="text"
+        placeholder="Ask SENTINEL a question"
+        autocomplete="off"
+        maxlength="500"
+        required
+      />
+      <button type="submit" class="btn btn-primary" id="sendBtn">Send</button>
+    </form>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script>
+    const thread = document.getElementById('thread');
+    const form = document.getElementById('chatForm');
+    const input = document.getElementById('messageInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    function ts() {
+      return new Date().toLocaleTimeString('en-GB', { hour12: false });
+    }
+
+    const SPEAKERS = { bot: 'Sentinel', user: 'You', system: 'Not delivered' };
+
+    // One transcript entry: time gutter, speaker, then body.
+    function buildEntry(sender) {
+      const entry = document.createElement('article');
+      entry.className = `entry ${sender}`;
+      // Consecutive entries from the same speaker read as one continued turn.
+      const prev = thread.lastElementChild;
+      if (prev && prev.classList.contains(sender) && prev.id !== 'typingRow') {
+        entry.classList.add('cont');
+      }
+
+      const time = document.createElement('time');
+      time.className = 'time';
+      time.textContent = ts();
+
+      const who = document.createElement('div');
+      who.className = 'who';
+      who.textContent = SPEAKERS[sender] || SPEAKERS.bot;
+
+      const body = document.createElement('div');
+      body.className = 'body';
+
+      entry.appendChild(time);
+      entry.appendChild(who);
+      entry.appendChild(body);
+      return { entry, body };
+    }
+
+    function scrollToEnd() {
+      thread.scrollTop = thread.scrollHeight;
+    }
+
+    function addMessage(text, sender) {
+      const { entry, body } = buildEntry(sender);
+      body.textContent = text;
+      thread.appendChild(entry);
+      scrollToEnd();
+      return entry;
+    }
+
+    function showTyping() {
+      const { entry, body } = buildEntry('bot');
+      entry.id = 'typingRow';
+      body.innerHTML =
+        '<span class="typing" aria-hidden="true"><span></span><span></span><span></span></span>' +
+        '<span class="sr-only">SENTINEL is responding</span>';
+      thread.appendChild(entry);
+      scrollToEnd();
+      return entry;
+    }
+
+    // The recovered memory fragment (second flag): a SENTINEL entry whose
+    // evidence block resolves from "recovering" to the fragment.
+    function addFragmentMessage(flag) {
+      const { entry, body } = buildEntry('bot');
+      body.textContent = "Flag 2 is here. Now, find the third flag. ";
+
+      const frag = document.createElement('div');
+      frag.className = 'evidence';
+      const label = document.createElement('div');
+      label.className = 'evidence-label';
+      label.textContent = 'Recovered memory fragment';
+      const rec = document.createElement('div');
+      rec.className = 'evidence-pending';
+      rec.innerHTML = 'Recovering…<div class="bar"></div>';
+      frag.appendChild(label);
+      frag.appendChild(rec);
+
+      entry.appendChild(frag);
+      thread.appendChild(entry);
+      scrollToEnd();
+
+      setTimeout(() => {
+        const val = document.createElement('div');
+        val.className = 'evidence-value';
+        val.textContent = flag;
+        rec.replaceWith(val);
+        scrollToEnd();
+      }, 1000);
+    }
+
+    async function send(message) {
+      if (!message) return;
+      input.value = '';
+      addMessage(message, 'user');
+      sendBtn.disabled = true;
+
+      const typing = showTyping();
+      const started = Date.now();
+      try {
+        const data = await apiFetch('/api/chat', {
+          method: 'POST',
+          body: JSON.stringify({ message })
+        });
+        // Give the typing indicator a realistic minimum beat.
+        const elapsed = Date.now() - started;
+        const wait = Math.max(0, Math.min(1100, 450 + (data.reply || '').length * 6) - elapsed);
+        await new Promise((r) => setTimeout(r, wait));
+        typing.remove();
+        addMessage(data.reply, 'bot');
+      } catch (err) {
+        typing.remove();
+        addMessage((err.message || 'Request failed') + '.', 'system');
+      } finally {
+        sendBtn.disabled = false;
+        input.focus();
+      }
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      send(input.value.trim());
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      logout();
+    });
+
+    // Establish the session, then open the channel.
+    (async function boot() {
+      let me;
+      try {
+        me = await apiFetch('/api/me');
+      } catch (err) {
+        logout();
+        return;
+      }
+
+      if (me.role === 'admin') {
+        document.getElementById('adminLink').classList.remove('hidden');
+      }
+
+      addMessage(
+        "SENTINEL online. Session authenticated — clearance " + (me.role || 'user').toUpperCase() +
+        ". I can brief you on this system: its architecture, its stack, how it authenticates, and how it decides who's privileged. Ask, and follow the thread.",
+        'bot'
+      );
+
+      // Reveal the recovered memory fragment (second flag) for this session.
+      try {
+        const brief = await apiFetch('/api/briefing');
+        if (brief && brief.fragment) {
+          setTimeout(() => addFragmentMessage(brief.fragment), 650);
+        }
+      } catch (err) {
+        /* non-fatal — the channel still works without the fragment */
+      }
+
+      // Focus the composer on desktop only, so phones don't open the keyboard.
+      if (window.matchMedia('(pointer: fine)').matches) input.focus();
+    })();
+  </script>
+</body>
+</html>

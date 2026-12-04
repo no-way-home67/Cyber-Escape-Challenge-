@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#141a21" />
+  <title>SENTINEL | Admin</title>
+  <link rel="stylesheet" href="theme.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="appbar">
+      <div class="inner">
+        <span class="brand">
+          <span class="glyph" aria-hidden="true"></span>
+          SENTINEL
+        </span>
+        <nav aria-label="Account">
+          <a href="chat.html" class="btn btn-quiet">Back to chat</a>
+          <button type="button" id="logoutBtn" class="btn btn-quiet">Sign out</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="page">
+      <h1 id="title">Verifying access…</h1>
+      <p class="lede" id="lede">Checking that this session is privileged before the record is released.</p>
+
+      <div class="evidence" id="record">
+        <div class="evidence-label">Protected record</div>
+        <div id="recordValue">
+          <div class="evidence-pending">Decrypting…<div class="bar"></div></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script>
+    document.getElementById('logoutBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      logout();
+    });
+
+    (async function reveal() {
+      try {
+        const data = await apiFetch('/api/admin/check');
+        const value = document.getElementById('recordValue');
+        value.className = 'evidence-value';
+        value.textContent = data.message;
+        document.getElementById('title').textContent = 'Clearance confirmed';
+        document.getElementById('lede').textContent =
+          'This session is verified as privileged. The protected record is below.';
+      } catch (err) {
+        // Not privileged — return to the channel, exactly as before.
+        window.location.href = 'chat.html';
+      }
+    })();
+  </script>
+</body>
+</html>
